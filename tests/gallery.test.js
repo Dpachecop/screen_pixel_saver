@@ -22,8 +22,23 @@ test('los filtros son independientes y una escena puede pertenecer a varios', ()
   const local = selectScenes('colombia', [])
   assert.deepEqual(
     local.map((scene) => scene.id),
-    ['cocora', 'cartagena', 'island', 'bus'],
+    [
+      'catedral',
+      'fandango',
+      'iguana',
+      'caimanera',
+      'titi',
+      'rincon',
+      'sampues',
+      'porro',
+      'cocora',
+      'cartagena',
+      'island',
+      'bus',
+    ],
   )
+  const sucre = selectScenes('sucre', [])
+  assert.deepEqual(sucre, local.slice(0, 8))
   assert.ok(selectScenes('fun', []).includes(local.at(-1)))
   assert.equal(selectScenes('favorites', []).length, 0)
   assert.equal(selectScenes('all', []).length, scenes.length)
@@ -33,7 +48,7 @@ test('las favoritas se guardan una sola vez y se pueden quitar sin modificar la 
   const saved = toggleFavorite([], 'camp')
   assert.deepEqual(toggleFavorite(saved, 'camp'), [])
   assert.deepEqual(saved, ['camp'])
-  assert.deepEqual(selectScenes('favorites', saved), [scenes[1]])
+  assert.deepEqual(selectScenes('favorites', saved), [scenes.find((scene) => scene.id === 'camp')])
 })
 
 test('la navegación se limita a la selección y vuelve a empezar en ambos extremos', () => {
