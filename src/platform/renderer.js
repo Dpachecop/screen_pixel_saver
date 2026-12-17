@@ -78,16 +78,17 @@ export function createRenderer(options) {
     last = now
     elapsed += delta * options.speed
     let pending = false
-    for (const item of items.values()) {
-      if (!item.visible) continue
-      if (now >= item.due && (options.previews || item.due === 0)) {
-        item.surface.draw(elapsed)
-        item.due = now + (item.hero ? 50 : 165)
-        // Evita bloquear un fotograma entero al preparar las capas iniciales.
-        if (performance.now() - now > 15) {
-          pending = true
-          break
-        }
+    // Una portada costosa no debe dejar miniaturas visibles sin su primer dibujo.
+    const ready = [...items.values()]
+      .filter((item) => item.visible && (item.due === 0 || (options.previews && now >= item.due)))
+      .sort((a, b) => a.due - b.due)
+    const start = performance.now()
+    for (const item of ready) {
+      item.surface.draw(elapsed)
+      item.due = now + (item.hero ? 50 : 165)
+      if (performance.now() - start > 15) {
+        pending = true
+        break
       }
     }
     if (pending || options.previews) schedule()
