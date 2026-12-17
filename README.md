@@ -2,19 +2,19 @@
 
 [**Abrir el salvapantallas**](https://pixeluna.vercel.app) · [Explorar Sucre](https://pixeluna.vercel.app/#sucre)
 
-Veinte escenas animadas de pixel art para disfrutar en el navegador, diez de ellas con música lo-fi opcional. Pulsa **Iniciar** para ver la portada o elige una miniatura. Los controles se ocultan solos y vuelven cuando mueves el ratón o tocas la pantalla.
+Veintiuna escenas animadas de pixel art para disfrutar en el navegador, once de ellas con música lo-fi opcional. Pulsa **Iniciar** para ver la portada o elige una miniatura. Los controles se ocultan solos y vuelven cuando mueves el ratón o tocas la pantalla.
 
 ## Qué puedes ver
 
 | Ambiente | Escenas |
 | --- | --- |
-| Sincelejo | Catedral de Sincelejo, Fandango en Majagual, Iguana de Sincelejo y Porro sabanero |
+| Sincelejo | Catedral de Sincelejo, Fandango en Majagual, Iguana de Sincelejo, [Comfasucre](https://pixeluna.vercel.app/#sucre/comfasucre) y Porro sabanero |
 | Más de Sucre | Ciénaga La Caimanera, Rincón del Mar, Tití de los Montes de María y Siesta en Sampués |
 | Más de Colombia | Valle de Cocora, Atardecer en Cartagena, Mar de siete colores (San Andrés) y Chiva de paseo |
 | Paisajes | Lago Sakura, Noche de fogata, Tren de otoño y Aurora boreal |
 | Personajes y rincones | Gato espacial, El rey del estanque, Gigante azul y Lluvia de neón |
 
-Pulsa el corazón para guardar una escena. La portada y las flechas recorren el filtro activo. Así puedes iniciar una sesión con tus favoritas o con escenas de Colombia. **Aleatorio** elige una del filtro actual y recurre al catálogo completo si la lista está vacía.
+Pulsa el corazón para guardar una escena. La portada y las flechas recorren el filtro activo. En **Sucre** puedes elegir una escena con las flechas de la portada y copiar la dirección del navegador para compartirla. **Aleatorio** elige una del filtro actual y recurre al catálogo completo si la lista está vacía.
 
 En **Ajustes** puedes mostrar el reloj, cambiar la velocidad, desactivar las animaciones de la galería o elegir cada cuánto cambia la escena. La rotación está desactivada por defecto. El navegador guarda las preferencias y los favoritos en este dispositivo mediante `localStorage`.
 
