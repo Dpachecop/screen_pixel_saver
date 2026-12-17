@@ -1,7 +1,8 @@
 import { adjacent } from '../domain/gallery.js'
 import { setButton } from './icons.js'
+import { createSoundtrack } from '../platform/soundtrack.js'
 
-export function createPlayer(renderer, options) {
+export function createPlayer(renderer, options, persist) {
   const player = document.querySelector('#player')
   const library = document.querySelector('#library')
   const pause = player.querySelector('#pause')
@@ -9,6 +10,9 @@ export function createPlayer(renderer, options) {
   const clock = player.querySelector('time')
   const controls = player.querySelector('#player-tools')
   const title = player.querySelector('h2')
+  const sound = player.querySelector('#sound')
+  const fit = player.querySelector('#fit')
+  const soundtrack = createSoundtrack()
   let list, scene, previousFocus, clockTimer, hideTimer, lock, touch
   let paused = false
 
@@ -18,15 +22,35 @@ export function createPlayer(renderer, options) {
     if (!paused) hideTimer = setTimeout(() => player.classList.add('idle'), 2400)
   }
 
+  function updateFit() {
+    player.classList.toggle('show-all', options.fit)
+    setButton(fit, options.fit ? 'crop' : 'fit', options.fit ? 'Llenar pantalla' : 'Ver escena completa')
+  }
+
+  function updateSound() {
+    if (player.hidden) return
+    sound.hidden = !scene.music || !(window.AudioContext || window.webkitAudioContext)
+    setButton(
+      sound,
+      options.music ? 'sound' : 'mute',
+      options.music ? 'Silenciar música' : 'Activar música',
+    )
+    if (!options.music || sound.hidden) soundtrack.silence()
+    else if (paused || document.hidden) soundtrack.pause()
+    else soundtrack.play(scene.music, options.volume / 100)
+  }
+
   function change(direction) {
     scene = adjacent(list, scene, direction)
     title.textContent = scene.name
     renderer.play(scene, () => change(1))
+    updateSound()
   }
 
   function setPaused(value) {
     paused = value
     renderer.pause(paused)
+    updateSound()
     setButton(pause, paused ? 'play' : 'pause', paused ? 'Reanudar' : 'Pausar')
     reveal()
   }
@@ -57,6 +81,7 @@ export function createPlayer(renderer, options) {
     if (player.hidden) return
     clearTimeout(hideTimer)
     clearInterval(clockTimer)
+    soundtrack.close()
     lock?.release().catch(() => {})
     lock = undefined
     const exiting =
@@ -98,6 +123,13 @@ export function createPlayer(renderer, options) {
     player.focus({ preventScroll: true })
     fullscreen.hidden = !document.fullscreenEnabled
     updateScreenButton()
+    updateFit()
+    if (options.music && !scene.music && options.interval && list.some((item) => item.music))
+      soundtrack.prepare()
+    paused = false
+    change(0)
+    setButton(pause, 'pause', 'Pausar')
+    reveal()
     toggleScreen()
     keepAwake()
     clock.hidden = !options.clock
@@ -108,10 +140,19 @@ export function createPlayer(renderer, options) {
     for (const arrow of controls.querySelectorAll('.transport [data-icon]')) {
       arrow.hidden = list.length < 2
     }
-    change(0)
-    setPaused(false)
   }
 
+  fit.onclick = () => {
+    options.fit = !options.fit
+    persist()
+    updateFit()
+  }
+  sound.onclick = () => {
+    options.music = !options.music
+    persist()
+    updateSound()
+  }
+  document.addEventListener('visibilitychange', updateSound)
   document.addEventListener('visibilitychange', keepAwake)
   document.addEventListener('fullscreenchange', updateScreenButton)
   fullscreen.onclick = toggleScreen

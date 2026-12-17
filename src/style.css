@@ -422,6 +422,10 @@ input:checked::after {
 .playing {
   overflow: hidden;
 }
+.playing #library {
+  visibility: hidden;
+}
+
 #player {
   background: var(--base);
   position: fixed;
@@ -714,5 +718,183 @@ input:checked::after {
   *,
   #player-tools {
     transition: none;
+  }
+}
+
+/* Una capa de color acompaña la imagen completa sin cambiar sus proporciones. */
+#skyline {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  image-rendering: auto;
+  object-fit: fill;
+  filter: blur(24px) brightness(0.6) saturate(1.15);
+  transform: scale(1.18);
+  pointer-events: none;
+}
+#player {
+  overflow: hidden;
+}
+#player.show-all > canvas:first-child {
+  object-fit: contain;
+  object-position: center !important;
+}
+#player #glow {
+  z-index: -2;
+  object-fit: fill;
+}
+#player:not(.show-all) #glow {
+  display: none;
+}
+.hero #skyline {
+  z-index: -3;
+}
+.hero.framed > canvas:first-child {
+  width: 68%;
+  left: auto;
+  object-fit: contain;
+  object-position: right center !important;
+  mask-image: linear-gradient(90deg, transparent 19%, black 37%);
+}
+.hero.framed h2 {
+  font-size: clamp(50px, 5vw, 78px);
+}
+.hero.framed .intro {
+  max-width: 40%;
+}
+.badge {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: 10px;
+  left: 11px;
+  width: 27px;
+  height: 27px;
+  border-radius: 100%;
+  background: #0e0b1d9e;
+  backdrop-filter: blur(6px);
+  color: #fff;
+}
+.badge svg,
+.music-mark svg {
+  height: 15px;
+  width: 15px;
+}
+.music-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 11px;
+  border-left: 1px solid #ffffff55;
+  letter-spacing: 0.08em;
+}
+.level {
+  gap: 10px;
+}
+.level input {
+  width: min(43%, 155px);
+  accent-color: var(--lilac);
+  margin-left: auto;
+}
+.level output {
+  min-width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.player-top h2 {
+  margin-right: auto;
+}
+#screen {
+  margin-left: 0;
+}
+@media (max-width: 1100px) {
+  #filters {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #filters button {
+    padding: 0 12px;
+  }
+  .hero.framed > canvas:first-child {
+    object-fit: cover;
+    object-position: center !important;
+    mask-image: linear-gradient(90deg, transparent 0%, black 24%);
+  }
+}
+@media (max-width: 720px) {
+  .art {
+    aspect-ratio: 16/9;
+  }
+  .badge {
+    width: 22px;
+    height: 22px;
+    bottom: 6px;
+    left: 6px;
+  }
+  .badge svg {
+    width: 13px;
+    height: 13px;
+  }
+  .hero,
+  .hero.framed {
+    display: block;
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+  .hero > canvas:first-child,
+  .hero.framed > canvas:first-child {
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16/9;
+    object-fit: contain;
+    mask-image: linear-gradient(black 86%, transparent 100%);
+  }
+  .hero::after {
+    background: linear-gradient(transparent 40%, #0c081c11 51%, #11092199 85%);
+  }
+  .intro,
+  .hero.framed .intro {
+    margin: -5px 18px 20px;
+    max-width: none;
+  }
+  .hero h2,
+  .hero.framed h2 {
+    font-size: clamp(36px, 9.8vw, 53px);
+    margin: 8px 0 16px;
+  }
+  .arrows {
+    bottom: 21px;
+  }
+  .player-top {
+    gap: 8px;
+  }
+  .player-top h2 {
+    font-size: 15px;
+    line-height: 1.1;
+  }
+  .player-top .circle {
+    width: 38px;
+    height: 38px;
+  }
+  #player-tools {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+}
+@media (max-width: 375px) {
+  .intro,
+  .hero.framed .intro {
+    margin-inline: 13px;
+  }
+  .player-top {
+    gap: 6px;
+  }
+  .player-top .circle {
+    width: 35px;
+    height: 35px;
+  }
+  .player-top h2 {
+    font-size: 13px;
   }
 }

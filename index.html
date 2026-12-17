@@ -37,6 +37,7 @@
       <main>
         <section class="hero" aria-label="Escenas destacadas" aria-roledescription="carrusel">
           <canvas width="480" height="270" aria-hidden="true"></canvas>
+          <canvas id="skyline" width="32" height="18" aria-hidden="true"></canvas>
           <div class="intro">
             <div class="eyebrow"><span data-icon="sparkle"></span>Escena destacada</div>
             <h2 aria-live="polite"></h2>
@@ -86,6 +87,12 @@
             <option value="600">Cada 10 min</option>
           </select>
         </label>
+        <label>Música lo-fi<input name="music" type="checkbox" role="switch" /></label>
+        <label class="level">
+          Volumen
+          <input name="volume" type="range" min="1" max="100" aria-label="Volumen de la música" />
+          <output id="volume-value"></output>
+        </label>
         <label>Mostrar reloj<input name="clock" type="checkbox" role="switch" /></label>
         <label>Animar la galería<input name="previews" type="checkbox" role="switch" /></label>
         <label id="wake-option"
@@ -99,6 +106,7 @@
     </dialog>
     <section id="player" hidden aria-label="Salvapantallas" tabindex="-1">
       <canvas width="480" height="270" aria-hidden="true"></canvas>
+      <canvas id="glow" width="170" height="350" aria-hidden="true"></canvas>
       <time hidden></time>
       <div id="player-tools">
         <div class="player-top">
@@ -109,6 +117,8 @@
             data-icon="back"
           ></button>
           <h2 aria-live="polite"></h2>
+          <button class="circle glass" id="sound" hidden></button>
+          <button class="circle glass" id="fit"></button>
           <button class="circle glass" id="screen"></button>
         </div>
         <div class="transport">

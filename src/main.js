@@ -15,24 +15,28 @@ const settings = readSettings()
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 if (reduced.matches) settings.previews = false
 const renderer = createRenderer(settings)
-const player = createPlayer(renderer, settings)
+const player = createPlayer(renderer, settings, persist)
 const cards = new Map()
 const filters = [
   ['all', 'Todas', 'grid'],
-  ['nature', 'Naturaleza', 'nature'],
+  ['sucre', 'Sucre', 'pin'],
+  ['lofi', 'Lo-fi', 'tune'],
   ['colombia', 'Colombia', 'colombia'],
+  ['nature', 'Naturaleza', 'nature'],
   ['calm', 'Relajantes', 'calm'],
   ['fun', 'Divertidas', 'fun'],
   ['favorites', 'Favoritas', 'heart'],
 ]
 let selected = 'all'
-let featured = scenes.find((scene) => scene.id === 'sakura')
+const cover = scenes.find((scene) => scene.id === 'sakura')
+let featured = cover
 let playlist = scenes
 
 for (const node of document.querySelectorAll('[data-icon]')) node.innerHTML = icon(node.dataset.icon)
 
 function persist() {
   $('#storage-warning').hidden = saveSettings(settings)
+  $('#preferences [name=music]').checked = settings.music
 }
 
 function favoriteLabel(button, scene) {
@@ -51,13 +55,21 @@ function favorite(scene) {
 }
 
 function showFeatured(direction) {
-  featured = adjacent(scenes, featured, direction)
+  const pool = playlist.length ? playlist : scenes
+  featured = adjacent(pool, featured, direction)
+  $('.arrows').hidden = pool.length === 1
+  $('.hero').classList.toggle('framed', featured.tags.includes('sucre'))
+  $('.eyebrow').innerHTML =
+    icon('sparkle') +
+    (selected === 'sucre' ? 'Sucre · Colombia' : 'Escena destacada') +
+    (featured.music ? '<span class="music-mark">' + icon('tune') + 'Lo-fi</span>' : '')
   $('.hero h2').textContent = featured.name
   renderer.preview($('.hero canvas'), featured, true)
   favoriteLabel($('#save'), featured)
 }
 
 function filter(id) {
+  const changed = selected !== id
   selected = id
   playlist = selectScenes(id, settings.favorites)
   for (const [scene, card] of cards) card.hidden = !playlist.includes(scene)
@@ -65,6 +77,15 @@ function filter(id) {
     button.setAttribute('aria-pressed', String(id === button.dataset.filter))
   }
   $('#empty').hidden = !!playlist.length
+  if (changed || !playlist.includes(featured)) featured = id === 'all' ? cover : (playlist[0] ?? cover)
+  showFeatured(0)
+  if (id === 'sucre' || location.hash === '#sucre') {
+    history.replaceState(
+      null,
+      '',
+      location.pathname + location.search + (id === 'sucre' ? '#sucre' : ''),
+    )
+  }
 }
 
 function addScene(scene) {
@@ -73,6 +94,7 @@ function addScene(scene) {
     <button class="tile" aria-label="Iniciar ${scene.name}">
       <span class="art">
         <canvas width="480" height="270" aria-hidden="true"></canvas>
+        ${scene.music ? '<span class="badge" title="Música lo-fi">' + icon('tune') + '</span>' : ''}
         <span class="hover-play">${icon('play')}</span>
       </span>
       <span class="caption">${scene.name}</span>
@@ -99,13 +121,15 @@ for (const [id, name, symbol] of filters) {
   $('#filters').append(button)
 }
 
-showFeatured(0)
+renderer.preview($('.hero canvas'), cover, true)
 scenes.forEach(addScene)
-filter('all')
+const fromLocation = () => filter(location.hash === '#sucre' ? 'sucre' : 'all')
+fromLocation()
+window.addEventListener('hashchange', fromLocation)
 $('.arrows [data-icon="left"]').onclick = () => showFeatured(-1)
 $('.arrows [data-icon="right"]').onclick = () => showFeatured(1)
 $('#save').onclick = () => favorite(featured)
-$('#start').onclick = () => player.open(scenes, featured)
+$('#start').onclick = () => player.open(playlist.length ? playlist : scenes, featured)
 $('#showAll').onclick = () => {
   filter('all')
   $('#filters').scrollLeft = 0
@@ -131,3 +155,10 @@ for (const input of dialog.querySelectorAll('input,select')) {
     renderer.refresh()
   }
 }
+
+const volume = $('#preferences [name=volume]')
+const showVolume = () => {
+  $('#volume-value').textContent = volume.value + '%'
+}
+volume.oninput = showVolume
+showVolume()

@@ -1,13 +1,18 @@
+import { backdrop } from './backdrop.js'
+
 // Los módulos de dibujo son funciones puras respecto a la interfaz.
 // Un solo reloj comparte la línea de tiempo de las miniaturas visibles.
 const sources = import.meta.glob('../scenes/*.js', { eager: true })
 
-function surface(canvas) {
+function surface(canvas, ambient, frame) {
+  const glow = ambient?.getContext('2d', { alpha: false })
+  let needsGlow = true
   const ctx = canvas.getContext('2d', { alpha: false })
   ctx.imageSmoothingEnabled = false
   let scene
   return {
     set(next) {
+      needsGlow = true
       scene = next
       canvas.style.objectPosition = next.focus + '% 50%'
     },
@@ -15,13 +20,24 @@ function surface(canvas) {
       ctx.save()
       sources['../scenes/' + scene.id + '.js'][scene.id](ctx, t)
       ctx.restore()
+      // Una copia diminuta proporciona los colores del fondo sin redibujar la escena.
+      if (needsGlow) {
+        glow?.drawImage(canvas, 0, 0, ambient.width, ambient.height)
+        frame?.prepare(canvas)
+        needsGlow = false
+      }
+      frame?.draw(t)
     },
   }
 }
 
 export function createRenderer(options) {
   const items = new Map()
-  const player = surface(document.querySelector('#player canvas'))
+  const player = surface(
+    document.querySelector('#player canvas'),
+    null,
+    backdrop(document.querySelector('#glow')),
+  )
   let elapsed = 0
   let last = performance.now()
   let request = 0
@@ -87,7 +103,12 @@ export function createRenderer(options) {
   return {
     preview(canvas, scene, hero = false) {
       if (!items.has(canvas)) {
-        items.set(canvas, { surface: surface(canvas), hero, due: 0, visible: false })
+        items.set(canvas, {
+          surface: surface(canvas, hero ? document.querySelector('#skyline') : null),
+          hero,
+          due: 0,
+          visible: false,
+        })
         observer.observe(canvas)
       }
       const item = items.get(canvas)

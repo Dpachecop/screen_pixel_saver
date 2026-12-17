@@ -1,5 +1,12 @@
 // Iconos propios de 24 unidades. El dibujo hereda el color del control.
 const paths = {
+  pin: 'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  tune: 'M9 17.5a3.5 2.5 0 1 1-7 0 3.5 2.5 0 1 1 7 0ZM21 15a3.5 2.5 0 1 1-7 0 3.5 2.5 0 1 1 7 0ZM9 17.5V6l12-3v12M9 10l12-3',
+  sound: 'M3 9h4l5-5v16l-5-5H3zM15.5 8.5a5 5 0 0 1 0 7M18.5 5a10 10 0 0 1 0 14',
+  mute: 'M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5',
+  fit: 'M2 5h20v14H2zM6 12h12M9 9l-3 3 3 3m6-6 3 3-3 3',
+  crop: 'M5 3v16h16M3 5h16v16',
+
   heart:
     'M20.6 4.9a5.5 5.5 0 0 0-7.8 0l-.8.9-.9-.9a5.5 5.5 0 0 0-7.8 7.8l8.7 8.5 8.6-8.5a5.5 5.5 0 0 0 0-7.8Z',
   shuffle:
