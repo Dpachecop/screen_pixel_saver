@@ -22,7 +22,7 @@ test('la galería cabe en pantalla y recuerda los favoritos', async ({ page }) =
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
   expect(await fits()).toBe(true)
   await button(page, 'Colombia').click()
-  await expect(page.locator('article:visible')).toHaveCount(12)
+  await expect(page.locator('article:visible')).toHaveCount(13)
   await button(page.locator('#grid'), 'Favorita · Valle de Cocora').click()
   await page.reload()
   await button(page, 'Favoritas').click()
@@ -119,7 +119,7 @@ test('el teclado activa el botón enfocado y devuelve el foco al salir', async (
 
 test('Sucre conserva el encuadre completo y su selección al girar la pantalla', async ({ page }) => {
   await page.goto('/#sucre')
-  await expect(page.locator('article:visible')).toHaveCount(8)
+  await expect(page.locator('article:visible')).toHaveCount(9)
   await expect(page.locator('.hero h2')).toHaveText('Catedral de Sincelejo')
   await button(page, 'Destacada siguiente').click()
   await expect(page.locator('.hero h2')).toHaveText('Fandango en Majagual')
@@ -143,8 +143,27 @@ test('Sucre conserva el encuadre completo y su selección al girar la pantalla',
   await expect(canvas).toHaveCSS('object-fit', 'contain')
   await page.keyboard.press('Escape')
   await button(page, 'Lo-fi').click()
-  await expect(page.locator('article:visible')).toHaveCount(10)
-  await expect(page.locator('article:visible .badge')).toHaveCount(10)
+  await expect(page.locator('article:visible')).toHaveCount(11)
+  await expect(page.locator('article:visible .badge')).toHaveCount(11)
+})
+
+test('el enlace de Comfasucre abre su portada en Sucre y espera a que el usuario inicie', async ({
+  page,
+}) => {
+  await page.goto('/#sucre/comfasucre')
+  await expect(button(page, 'Sucre')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.hero h2')).toHaveText('Comfasucre')
+  await expect(page.locator('#player')).toBeHidden()
+  const thumbnail = button(page, 'Iniciar Comfasucre').locator('canvas')
+  await expect.poll(() => thumbnail.evaluate((c) => c.toDataURL().length)).toBeGreaterThan(9000)
+  await button(page, 'Iniciar').click()
+  await expect(page.locator('#player h2')).toHaveText('Comfasucre')
+  await expect(button(page, 'Silenciar música')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await button(page, 'Destacada anterior').click()
+  await expect(page).toHaveURL(/#sucre\/iguana$/)
+  await button(page, 'Todas').click()
+  await expect(page).toHaveURL('/')
 })
 
 test('el audio solo suena en las escenas musicales y respeta pausa, silencio y salida', async ({

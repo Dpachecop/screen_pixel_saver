@@ -5,7 +5,7 @@ import { measure, scores } from '../src/domain/music.js'
 
 test('el filtro Lo-fi solo incluye escenas con una partitura válida', () => {
   const musical = selectScenes('lofi', [])
-  assert.equal(musical.length, 10)
+  assert.equal(musical.length, 11)
   assert.ok(musical.length < scenes.length)
   assert.deepEqual(new Set(musical.map((scene) => scene.music)), new Set(Object.keys(scores)))
   assert.deepEqual(

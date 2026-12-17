@@ -66,9 +66,13 @@ function showFeatured(direction) {
   $('.hero h2').textContent = featured.name
   renderer.preview($('.hero canvas'), featured, true)
   favoriteLabel($('#save'), featured)
+  if (selected === 'sucre') {
+    const hash = featured === playlist[0] ? '#sucre' : '#sucre/' + featured.id
+    if (location.hash !== hash) history.replaceState(null, '', hash)
+  }
 }
 
-function filter(id) {
+function filter(id, sceneId) {
   const changed = selected !== id
   selected = id
   playlist = selectScenes(id, settings.favorites)
@@ -77,14 +81,14 @@ function filter(id) {
     button.setAttribute('aria-pressed', String(id === button.dataset.filter))
   }
   $('#empty').hidden = !!playlist.length
-  if (changed || !playlist.includes(featured)) featured = id === 'all' ? cover : (playlist[0] ?? cover)
+  if (sceneId !== undefined) {
+    featured = playlist.find((scene) => scene.id === sceneId) ?? playlist[0]
+  } else if (changed || !playlist.includes(featured)) {
+    featured = id === 'all' ? cover : (playlist[0] ?? cover)
+  }
   showFeatured(0)
-  if (id === 'sucre' || location.hash === '#sucre') {
-    history.replaceState(
-      null,
-      '',
-      location.pathname + location.search + (id === 'sucre' ? '#sucre' : ''),
-    )
+  if (id !== 'sucre' && location.hash.split('/')[0] === '#sucre') {
+    history.replaceState(null, '', location.pathname + location.search)
   }
 }
 
@@ -123,7 +127,11 @@ for (const [id, name, symbol] of filters) {
 
 renderer.preview($('.hero canvas'), cover, true)
 scenes.forEach(addScene)
-const fromLocation = () => filter(location.hash === '#sucre' ? 'sucre' : 'all')
+function fromLocation() {
+  const [collection, sceneId = ''] = location.hash.split('/')
+  if (collection === '#sucre') filter('sucre', sceneId)
+  else filter('all')
+}
 fromLocation()
 window.addEventListener('hashchange', fromLocation)
 $('.arrows [data-icon="left"]').onclick = () => showFeatured(-1)

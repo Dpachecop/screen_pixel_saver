@@ -22,6 +22,17 @@ export function brush(ctx) {
     ctx.fillStyle = color
     ctx.fillRect(round(x), round(y), round(w), round(h))
   }
+  function gradient(y, end, colors) {
+    const g = ctx.createLinearGradient(0, y, 0, end)
+    colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color))
+    rect(0, y, ctx.canvas.width, end - y, g)
+  }
+  return { ...shapes(rect), gradient }
+}
+
+// El mismo trazado sirve para Canvas y para capas escritas píxel a píxel.
+export function shapes(rect) {
+  const round = Math.round
   function line(x, y, x2, y2, color, size = 1) {
     const steps = Math.ceil(Math.max(Math.abs(x - x2), Math.abs(y - y2))) || 1
     for (let i = 0; i <= steps; i++) {
@@ -35,10 +46,5 @@ export function brush(ctx) {
       rect(x - dx, y + i, dx * 2 + 1, 1, color)
     }
   }
-  function gradient(y, end, colors) {
-    const g = ctx.createLinearGradient(0, y, 0, end)
-    colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color))
-    rect(0, y, ctx.canvas.width, end - y, g)
-  }
-  return { rect, line, oval, gradient }
+  return { rect, line, oval }
 }

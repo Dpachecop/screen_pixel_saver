@@ -16,6 +16,13 @@ export const scenes = [
   },
   { id: 'iguana', name: 'Iguana de Sincelejo', focus: 26, tags: ['sucre', 'colombia', 'fun'] },
   {
+    id: 'comfasucre',
+    name: 'Comfasucre',
+    focus: 58,
+    tags: ['sucre', 'colombia', 'calm'],
+    music: 'brisa',
+  },
+  {
     id: 'caimanera',
     name: 'Ciénaga La Caimanera',
     focus: 50,

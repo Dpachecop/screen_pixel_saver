@@ -26,6 +26,7 @@ test('los filtros son independientes y una escena puede pertenecer a varios', ()
       'catedral',
       'fandango',
       'iguana',
+      'comfasucre',
       'caimanera',
       'titi',
       'rincon',
@@ -38,7 +39,10 @@ test('los filtros son independientes y una escena puede pertenecer a varios', ()
     ],
   )
   const sucre = selectScenes('sucre', [])
-  assert.deepEqual(sucre, local.slice(0, 8))
+  assert.deepEqual(sucre, local.slice(0, 9))
+  const sede = sucre.find((scene) => scene.id === 'comfasucre')
+  assert.ok(selectScenes('calm', []).includes(sede))
+  assert.equal(sede.music, 'brisa')
   assert.ok(selectScenes('fun', []).includes(local.at(-1)))
   assert.equal(selectScenes('favorites', []).length, 0)
   assert.equal(selectScenes('all', []).length, scenes.length)
